@@ -36,6 +36,12 @@ htmlcov/
 .pytest_cache/
 .mypy_cache/
 
+# Node.js
+node_modules/
+.next/
+.env.local
+
 # Temporary
 *.tmp
 *.log
+nul
