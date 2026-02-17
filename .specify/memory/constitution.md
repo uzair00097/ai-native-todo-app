@@ -1,55 +1,230 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+  === Sync Impact Report ===
+  Version change: N/A (initial) → 1.0.0
+  Modified principles: N/A (initial ratification)
+  Added sections:
+    - 5 Core Principles (Incremental Complexity, Production-Ready Code,
+      Modern Best Practices, Cloud-Native Architecture, AI-First Design)
+    - Phase Standards (I through V)
+    - Key Constraints
+    - Code Quality Gates & Development Workflow
+    - Governance
+  Removed sections: All template placeholders replaced
+  Templates requiring updates:
+    - .specify/templates/plan-template.md ✅ compatible (Constitution Check
+      section is dynamic; no update needed)
+    - .specify/templates/spec-template.md ✅ compatible (user story structure
+      aligns with phase-based delivery)
+    - .specify/templates/tasks-template.md ✅ compatible (phase structure
+      mirrors constitution phases)
+  Follow-up TODOs: None
+-->
+
+# Multi-Phase AI-Powered To-Do Application Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Incremental Complexity
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Each phase MUST build on previous work. No phase may introduce
+functionality that invalidates or requires rewriting prior phases.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- New capabilities MUST extend existing interfaces, not replace them.
+- Phase N+1 MUST pass all Phase N acceptance criteria before adding
+  its own.
+- Shared utilities and types MUST be extracted into common modules
+  when reused across two or more phases.
+- Migration paths between phases MUST be documented before
+  implementation begins.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Production-Ready Code
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+Every phase MUST produce deployable, production-grade code. Prototypes,
+spikes, and proof-of-concept code MUST NOT be merged into the main
+branch.
 
-### [PRINCIPLE_6_NAME]
+- All code MUST pass linting (Ruff/ESLint), formatting (Black/Prettier),
+  and type checking (mypy strict / TypeScript strict) before merge.
+- Test coverage MUST exceed 80% for business logic in every phase.
+- Error handling MUST be comprehensive: no bare `except`/`catch`,
+  all failures logged with structured context.
+- No `console.log`, `print`, or debug statements in production code.
+- Secrets MUST use environment variables via `.env` files; hardcoded
+  secrets are a blocking violation.
 
+### III. Modern Best Practices
 
-[PRINCIPLE__DESCRIPTION]
+Type safety, automated testing, and documentation are non-negotiable
+across all phases and languages.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- Python code MUST have 100% type hint coverage validated by mypy.
+- TypeScript code MUST use strict mode with no `any` escape hatches
+  unless explicitly justified and documented.
+- Every public function MUST have a docstring (Google style for Python,
+  JSDoc for TypeScript).
+- Pydantic/Zod MUST validate all external input boundaries.
+- Dependency versions MUST be pinned; upgrades require explicit review.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Cloud-Native Architecture
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The application MUST be designed for scalability, containerization,
+and observability from the earliest feasible phase.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Services MUST be stateless where possible; state MUST live in
+  external stores (database, cache, message broker).
+- Configuration MUST be injected via environment variables or
+  ConfigMaps; no filesystem-dependent config in containers.
+- Health check endpoints MUST exist for every deployed service.
+- Structured logging (JSON) MUST be used in all services from Phase II
+  onward.
+- Core operations MUST respond within 200ms (p95).
+
+### V. AI-First Design
+
+The data model and APIs MUST be structured to support intelligent
+task management capabilities introduced in Phase III and beyond.
+
+- Task entities MUST include metadata fields (context, priority
+  signals, timestamps) that enable AI inference.
+- APIs MUST support natural language input parsing alongside
+  structured input.
+- AI failure MUST degrade gracefully: if the AI layer is unavailable,
+  the application MUST fall back to manual operation.
+- Token usage and AI API costs MUST be monitored and budgeted.
+- Chat history and task context MUST be preserved for conversational
+  continuity.
+
+## Phase Standards
+
+### Phase I — In-Memory Console App
+
+| Aspect | Standard |
+|---|---|
+| Language | Python 3.11+ |
+| Type hints | 100% coverage, mypy validation |
+| Data structures | In-memory lists and dicts |
+| CLI framework | Rich library for formatted output |
+| Testing | pytest, >80% coverage |
+| Code quality | Ruff (linting), Black (formatting) |
+| Features | CRUD, task filtering, priority management |
+| Documentation | Google-style inline docstrings |
+
+### Phase II — Full-Stack Web Application
+
+| Aspect | Standard |
+|---|---|
+| Frontend | Next.js 14+, TypeScript, App Router |
+| Backend | FastAPI, async/await patterns |
+| ORM | SQLModel for type-safe DB operations |
+| Database | Neon PostgreSQL (serverless) |
+| API design | RESTful with OpenAPI/Swagger docs |
+| State management | React hooks or Zustand |
+| Styling | Tailwind CSS, responsive |
+| Validation | Pydantic (backend), Zod (frontend) |
+| Testing | Vitest (frontend), pytest (backend) |
+| Migrations | Alembic for schema changes |
+
+### Phase III — AI-Powered Chatbot
+
+| Aspect | Standard |
+|---|---|
+| AI framework | OpenAI ChatKit integration |
+| Agent system | Official Agents SDK |
+| MCP | Official Model Context Protocol SDK |
+| UI | Conversational, natural language |
+| Intelligence | Smart suggestions, priority inference |
+| Context | Chat history and task context preserved |
+| Error handling | Graceful AI failure recovery |
+| Cost | Token usage monitoring |
+
+### Phase IV — Local Kubernetes
+
+| Aspect | Standard |
+|---|---|
+| Containers | Multi-stage Docker builds |
+| Orchestration | Minikube for local dev |
+| Packaging | Helm charts |
+| AI tooling | kubectl-ai for NL ops |
+| Agent orchestration | kagent for K8s agents |
+| Configuration | ConfigMaps and Secrets |
+| Monitoring | Logging and health checks |
+| Networking | Service mesh basics |
+
+### Phase V — Cloud Production
+
+| Aspect | Standard |
+|---|---|
+| Event streaming | Apache Kafka |
+| Microservices runtime | Dapr for service-to-service |
+| Cloud provider | DigitalOcean Kubernetes (DOKS) |
+| Observability | Prometheus, Grafana, distributed tracing |
+| CI/CD | GitHub Actions, automated deployment |
+| Security | TLS, secrets management, RBAC |
+| Scaling | Horizontal pod autoscaling |
+| Disaster recovery | Backup and restore procedures |
+
+## Key Constraints
+
+- **Backward compatibility**: Each phase MUST support all features
+  from previous phases.
+- **Code reusability**: Shared utilities and types MUST be extracted
+  into common modules across phases.
+- **Documentation**: Each phase MUST include a README with setup
+  instructions.
+- **Version control**: Git with conventional commits
+  (`type(scope): description`).
+- **Environment management**: `.env` files only; secrets MUST NOT
+  be hardcoded.
+- **Error handling**: Comprehensive try/except with structured logging;
+  no bare exception handlers.
+- **Performance**: Core operations MUST respond within 200ms (p95).
+
+## Code Quality Gates & Development Workflow
+
+### Quality Gates (blocking merge)
+
+1. All code MUST pass the linter without warnings.
+2. Test coverage MUST exceed 80% for business logic.
+3. Type checking MUST pass in strict mode.
+4. No `console.log`/`print` statements in production code.
+5. All public functions MUST be documented with clear examples.
+6. Security scan MUST pass with no critical vulnerabilities.
+
+### Development Workflow
+
+- Feature branches with descriptive names
+  (`<type>/<short-description>`).
+- Pull request reviews required before merging to main.
+- Automated testing in CI pipeline (GitHub Actions).
+- Semantic versioning: MAJOR.MINOR.PATCH.
+- Changelog maintained for each phase.
+
+### Success Criteria
+
+| Phase | Criterion |
+|---|---|
+| I | Console app runs locally with full CRUD |
+| II | Web app deployed to Vercel/Neon with working API |
+| III | AI chatbot correctly interprets 90%+ of task commands |
+| IV | Kubernetes cluster runs all services locally |
+| V | Production deployment handles 1000+ concurrent users |
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution is the authoritative source for project standards.
+It supersedes all other guidance when conflicts arise.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Amendment procedure**: Any change to this constitution MUST be
+  proposed via pull request, reviewed by at least one team member,
+  and include a migration plan for affected artifacts.
+- **Versioning policy**: MAJOR for principle removals or incompatible
+  redefinitions; MINOR for new principles or materially expanded
+  guidance; PATCH for clarifications and typo fixes.
+- **Compliance review**: All pull requests MUST verify compliance with
+  applicable phase standards before merge. Reviewers MUST check
+  the constitution when evaluating architectural decisions.
+- **Complexity justification**: Any deviation from these standards
+  MUST be documented with rationale in the relevant plan.md or as
+  an ADR.
+
+**Version**: 1.0.0 | **Ratified**: 2026-02-09 | **Last Amended**: 2026-02-09
