@@ -208,3 +208,85 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Tech Stack Reference (Phase II)
+
+| Layer | Technology | Version | Purpose |
+|---|---|---|---|
+| Frontend | Next.js | 16 | React framework (App Router) |
+| Frontend | React | 19 | UI library |
+| Frontend | TypeScript | 5 | Type safety |
+| Frontend | Tailwind CSS | 4 | Styling |
+| Frontend | Zod | 4 | Form validation |
+| Frontend | Vitest | — | Frontend testing |
+| Backend | FastAPI | — | Web framework |
+| Backend | Uvicorn | — | ASGI server |
+| Backend | SQLModel | — | ORM + Pydantic schemas |
+| Backend | Alembic | — | Database migrations |
+| Backend | python-dotenv | — | Environment config |
+| Database | Neon PostgreSQL | — | Cloud database (production) |
+| Database | SQLite | — | Local development fallback |
+| Package | uv | — | Python package manager |
+| Package | npm | — | Node package manager |
+
+## Agentic Foundation
+
+### Agent Commands
+
+| Agent | Path | Domain |
+|---|---|---|
+| Auth Agent | `.claude/commands/auth-agent.md` | Sign-up, sign-in, JWT, Better Auth, protected routes |
+| DB Agent | `.claude/commands/db-agent.md` | Neon PostgreSQL, SQLModel, Alembic migrations |
+| Backend Agent | `.claude/commands/backend-agent.md` | FastAPI routes, middleware, CORS, DI, service layer |
+| Frontend Agent | `.claude/commands/frontend-agent.md` | Next.js pages, components, hooks, API calls, Zod validation |
+
+### Skill Files
+
+| Skill | Path | Content |
+|---|---|---|
+| Auth | `.claude/skills/auth/skill.md` | Password hashing, JWT flow, Better Auth client, User model, protected routes |
+| Database | `.claude/skills/database/skill.md` | Neon connection, SQLModel engine, Alembic workflow, model pattern |
+| Backend | `.claude/skills/backend/skill.md` | Router pattern, service layer, DI, error handling, CORS, quality checks |
+| Frontend | `.claude/skills/frontend/skill.md` | API client, TypeScript types, Zod validation, hook pattern, component structure |
+
+### SDD Workflow Integration
+
+Agents integrate with the existing SDD workflow:
+1. **Spec phase** (`/sp.specify`) — Define feature requirements
+2. **Plan phase** (`/sp.plan`) — Architect solution, assign agents
+3. **Tasks phase** (`/sp.tasks`) — Generate tasks referencing agent ownership
+4. **Implement phase** (`/sp.implement`) — Agents execute tasks using their skill files
+5. **PHR capture** — Every agent creates PHRs after completing work
+
+## Cross-Agent Coordination Rules
+
+### Shared File Ownership
+
+Files owned by multiple agents require coordination:
+
+| File | Owners | Rule |
+|---|---|---|
+| `backend/src/todo_api/models.py` | db-agent, auth-agent, backend-agent | db-agent owns table models, auth-agent owns User model, backend-agent owns Pydantic schemas |
+| `backend/src/todo_api/config.py` | backend-agent, db-agent, auth-agent | Each agent adds only their own env vars |
+| `backend/pyproject.toml` | backend-agent, db-agent, auth-agent | Coordinate dependency additions |
+| `backend/.env.example` | All backend agents | Each agent documents their own env vars |
+| `frontend/src/hooks/` | frontend-agent, auth-agent | frontend-agent owns domain hooks, auth-agent owns `useAuth` |
+
+### Config Ownership
+
+- **Backend `.env` vars**: Each agent owns their own (e.g., auth-agent owns `JWT_SECRET`, db-agent owns `DATABASE_URL`)
+- **Frontend `.env.local` vars**: frontend-agent owns all `NEXT_PUBLIC_*` vars
+- **Never hardcode secrets** — all sensitive values come from environment
+
+### Test Isolation
+
+- Backend tests: `backend/tests/` — owned by backend-agent
+- Frontend tests: `frontend/tests/` — owned by frontend-agent
+- Each agent runs their own quality checks before committing
+- Shared test fixtures go in `backend/tests/conftest.py`
+
+### PHR & ADR Requirements
+
+- Every agent must create a PHR after completing implementation work
+- PHRs route to `history/prompts/<feature-name>/` for feature work or `history/prompts/general/` otherwise
+- ADR suggestions surface when architectural decisions meet the three-part significance test (impact + alternatives + scope)
